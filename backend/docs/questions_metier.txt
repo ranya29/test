@@ -1,0 +1,718 @@
+# QUESTIONS METIER - ASSISTANT IA WICMIC / MIC_DWH
+
+Objectif:
+Ce fichier sert de catalogue métier pour aider l’assistant IA à comprendre les questions utilisateur, détecter le bon intent, choisir le bon template SQL et produire une réponse métier fiable.
+
+Règles générales:
+- Ne jamais inventer de données.
+- Utiliser uniquement les données SQL disponibles.
+- Pour les commandes, identifier les jalons avec reste_jalon > 0.
+- Le jalon principal est celui avec le plus grand reste_jalon positif.
+- Le dernier mouvement est la date la plus récente dans les mouvements ou dans le stock jalon.
+- reste_jalon > 0 = quantité encore présente dans le jalon.
+- reste_jalon = 0 = flux entrée/sortie équilibré.
+- reste_jalon < 0 = flux mutualisé ou correction possible, pas anomalie certaine.
+- fact_reception est liée au client, opérateur et date, pas directement à la commande.
+- fact_defauts sert à l’analyse qualité par client, défaut, atelier et date.
+- 705-Stock Lavage n’est pas automatiquement un blocage.
+- duree_jalon_heures élevée peut indiquer un ralentissement, pas une cause certaine.
+
+============================================================
+COMMANDES
+============================================================
+
+Question: où est la commande CP254049
+Intent: order_status
+Tables: dim_commande, fact_stock_jalon_commande, dim_jalon, dim_date
+Template SQL: order_status
+Réponse attendue:
+Afficher les jalons avec reste_jalon > 0, identifier le jalon principal et afficher les quantités restantes.
+
+---
+
+Question: suivi commande CP254049
+Intent: order_status
+Tables: dim_commande, fact_stock_jalon_commande, dim_jalon, dim_date
+Template SQL: order_status
+Réponse attendue:
+Afficher la situation actuelle de la commande par jalon.
+
+---
+
+Question: état de la commande CP254049
+Intent: order_status
+Tables: dim_commande, fact_stock_jalon_commande, dim_jalon, dim_date
+Template SQL: order_status
+Réponse attendue:
+Afficher l’état de la commande, les jalons importants et les quantités restantes.
+
+---
+
+Question: situation commande CP254049
+Intent: order_status
+Tables: dim_commande, fact_stock_jalon_commande, dim_jalon
+Template SQL: order_status
+Réponse attendue:
+Afficher le jalon principal et les autres jalons avec reste positif.
+
+---
+
+Question: dans quel jalon est la commande CP254049
+Intent: order_status
+Tables: dim_commande, fact_stock_jalon_commande, dim_jalon
+Template SQL: order_status
+Réponse attendue:
+Afficher le ou les jalons où reste_jalon > 0.
+
+---
+
+Question: quels sont les jalons parcourus par la commande CP254049
+Intent: order_jalons_history
+Tables: dim_commande, fact_stock_jalon_commande, dim_jalon, dim_date
+Template SQL: order_jalons_history
+Réponse attendue:
+Lister tous les jalons parcourus par la commande avec dates, quantités entrées, sorties et reste.
+
+---
+
+Question: quel est le dernier mouvement de la commande CP254049
+Intent: last_order_movement
+Tables: dim_commande, fact_mouvement_wip, dim_jalon, dim_date
+Template SQL: last_order_movement
+Réponse attendue:
+Afficher le dernier mouvement enregistré selon la date la plus récente.
+
+---
+
+Question: dernier mouvement commande CP254049
+Intent: last_order_movement
+Tables: dim_commande, fact_mouvement_wip, dim_jalon, dim_date
+Template SQL: last_order_movement
+Réponse attendue:
+Afficher le dernier jalon mouvementé, la date, qte_entree, qte_sortie et qte_encours.
+
+---
+
+Question: dernière étape de la commande CP254049
+Intent: last_order_movement
+Tables: dim_commande, fact_mouvement_wip, dim_jalon, dim_date
+Template SQL: last_order_movement
+Réponse attendue:
+Afficher la dernière étape/jalon détectée dans les mouvements WIP.
+
+---
+
+Question: quels sont les mouvements de la commande CP254049
+Intent: order_movements_detail
+Tables: dim_commande, fact_mouvement_wip, dim_jalon, dim_date
+Template SQL: order_movements_detail
+Réponse attendue:
+Lister les mouvements de la commande par date et jalon.
+
+---
+
+Question: historique mouvement commande CP254049
+Intent: order_movements_detail
+Tables: dim_commande, fact_mouvement_wip, dim_jalon, dim_date
+Template SQL: order_movements_detail
+Réponse attendue:
+Afficher l’historique WIP complet de la commande.
+
+---
+
+Question: quelle est la date export de la commande CP254049
+Intent: order_export_info
+Tables: dim_commande
+Template SQL: order_export_info
+Réponse attendue:
+Afficher date_export, date_export_prevue et indiquer si export à temps, en avance ou en retard.
+
+---
+
+Question: quelle est la date export prévue de la commande CP254049
+Intent: order_export_info
+Tables: dim_commande
+Template SQL: order_export_info
+Réponse attendue:
+Afficher la date_export_prevue.
+
+---
+
+Question: la commande CP254049 est-elle exportée
+Intent: order_export_info
+Tables: dim_commande
+Template SQL: order_export_info
+Réponse attendue:
+Afficher date_export si disponible, sinon dire que l’information n’est pas disponible.
+
+---
+
+Question: quelle est la quantité planifiée de la commande CP254049
+Intent: order_planned_quantity
+Tables: dim_commande
+Template SQL: order_planned_quantity
+Réponse attendue:
+Afficher qte_planifiee_source.
+
+---
+
+Question: la commande CP254049 correspond à quel client
+Intent: order_client_info
+Tables: dim_commande, dim_client
+Template SQL: order_client_info
+Réponse attendue:
+Afficher reference_client, nom_client et code_client si disponibles.
+
+---
+
+Question: est-ce que la commande CP254049 est soldée
+Intent: order_sold_status
+Tables: dim_commande
+Template SQL: order_sold_status
+Réponse attendue:
+Afficher ligne_soldee. Si ligne_soldee = 1, commande soldée. Si 0, commande ouverte.
+
+---
+
+Question: quelle est la semaine export de la commande CP254049
+Intent: order_weeks_info
+Tables: dim_commande
+Template SQL: order_weeks_info
+Réponse attendue:
+Afficher semaine_export et semaine_export_prevue.
+
+---
+
+Question: quelles commandes sont en retard
+Intent: late_orders
+Tables: dim_commande
+Template SQL: late_orders
+Réponse attendue:
+Afficher les commandes non soldées dont date_export_prevue est dépassée.
+
+---
+
+Question: quelles commandes ne sont pas soldées
+Intent: unsold_orders
+Tables: dim_commande
+Template SQL: unsold_orders
+Réponse attendue:
+Afficher les commandes avec ligne_soldee = 0 ou NULL.
+
+---
+
+Question: quelles commandes doivent être exportées cette semaine
+Intent: weekly_exports
+Tables: dim_commande
+Template SQL: weekly_exports
+Réponse attendue:
+Afficher les commandes dont semaine_export_prevue correspond à la semaine actuelle.
+
+---
+
+Question: quelles commandes sont critiques
+Intent: critical_orders
+Tables: dim_commande, fact_stock_jalon_commande
+Template SQL: critical_orders
+Réponse attendue:
+Afficher les commandes avec reste_jalon élevé, durée élevée ou retard.
+
+---
+
+Question: quelles commandes risquent un retard
+Intent: risk_orders
+Tables: dim_commande, fact_stock_jalon_commande
+Template SQL: risk_orders
+Réponse attendue:
+Afficher les commandes à surveiller selon date_export_prevue, reste_jalon et duree_jalon_heures.
+
+---
+
+Question: quelles commandes sont urgentes
+Intent: urgent_orders
+Tables: dim_commande, fact_stock_jalon_commande
+Template SQL: urgent_orders
+Réponse attendue:
+Afficher les commandes proches de la date export prévue avec reste positif.
+
+============================================================
+JALONS / WIP / PRODUCTION
+============================================================
+
+Question: quel jalon a le plus de temps
+Intent: slow_jalons
+Tables: fact_stock_jalon_commande, dim_jalon
+Template SQL: slow_jalons
+Réponse attendue:
+Classer les jalons par duree_moyenne_heures décroissante.
+
+---
+
+Question: quel jalon a la durée moyenne la plus élevée
+Intent: slow_jalons
+Tables: fact_stock_jalon_commande, dim_jalon
+Template SQL: slow_jalons
+Réponse attendue:
+Afficher le jalon le plus lent selon duree_moyenne_heures.
+
+---
+
+Question: quels jalons bloquent les commandes
+Intent: blocked_jalons
+Tables: fact_stock_jalon_commande, dim_jalon
+Template SQL: blocked_jalons
+Réponse attendue:
+Afficher les jalons avec reste positif élevé ou durée élevée.
+
+---
+
+Question: y a-t-il des blocages dans la production
+Intent: production_blocking
+Tables: fact_stock_jalon_commande, dim_jalon
+Template SQL: blocked_jalons
+Réponse attendue:
+Afficher les jalons à surveiller selon reste_jalon et durée.
+
+---
+
+Question: quel jalon contient le plus de quantité en encours
+Intent: high_wip_jalon
+Tables: fact_stock_jalon_commande, dim_jalon
+Template SQL: high_wip_jalon
+Réponse attendue:
+Afficher le jalon avec le plus grand reste positif.
+
+---
+
+Question: quelle quantité est encore en encours
+Intent: total_wip
+Tables: fact_mouvement_wip
+Template SQL: total_wip
+Réponse attendue:
+Afficher la somme des qte_encours positives.
+
+---
+
+Question: quelle est la quantité restante par jalon
+Intent: blocked_jalons
+Tables: fact_stock_jalon_commande, dim_jalon
+Template SQL: blocked_jalons
+Réponse attendue:
+Afficher les restes par jalon.
+
+---
+
+Question: quel jalon a le plus de mouvements
+Intent: high_movement_jalon
+Tables: fact_stock_jalon_commande, dim_jalon
+Template SQL: high_movement_jalon
+Réponse attendue:
+Classer les jalons par nb_mouvements_jalon décroissant.
+
+---
+
+Question: quel jalon a le moins de quantité
+Intent: low_wip_jalon
+Tables: fact_stock_jalon_commande, dim_jalon
+Template SQL: low_wip_jalon
+Réponse attendue:
+Afficher les jalons avec les plus faibles restes positifs.
+
+---
+
+Question: quels sont les jalons de la partie lavage
+Intent: lavage_jalons
+Tables: dim_jalon
+Template SQL: lavage_jalons
+Réponse attendue:
+Afficher les jalons liés au lavage, teinture, neutralisation, stock lavage, WIC2, FIC.
+
+---
+
+Question: quels sont tous les jalons
+Intent: jalons_list
+Tables: dim_jalon
+Template SQL: jalons_list
+Réponse attendue:
+Lister code_jalon et nom_jalon.
+
+---
+
+Question: quels flux mutualisés existent
+Intent: flux_mutualises
+Tables: fact_stock_jalon_commande, dim_commande, dim_jalon
+Template SQL: flux_mutualises
+Réponse attendue:
+Afficher les lignes avec reste_jalon < 0.
+
+============================================================
+DEFAUTS / QUALITE
+============================================================
+
+Question: quels sont les défauts les plus fréquents
+Intent: top_defects
+Tables: fact_defauts, dim_defaut
+Template SQL: top_defects
+Réponse attendue:
+Afficher les défauts triés par total_defauts décroissant.
+
+---
+
+Question: quels sont les principaux défauts
+Intent: top_defects
+Tables: fact_defauts, dim_defaut
+Template SQL: top_defects
+Réponse attendue:
+Afficher les défauts les plus volumineux.
+
+---
+
+Question: quels clients ont le plus de défauts
+Intent: top_clients_defects
+Tables: fact_defauts, dim_client
+Template SQL: top_clients_defects
+Réponse attendue:
+Afficher les clients triés par total_defauts décroissant.
+
+---
+
+Question: quel atelier génère le plus de défauts
+Intent: top_defect_workshops
+Tables: fact_defauts, dim_atelier
+Template SQL: top_defect_workshops
+Réponse attendue:
+Afficher les ateliers classés par total_defauts décroissant.
+
+---
+
+Question: quel type de défaut apparaît le plus
+Intent: top_defect_category
+Tables: fact_defauts, dim_defaut
+Template SQL: top_defect_category
+Réponse attendue:
+Afficher les catégories de défauts triées par quantité.
+
+---
+
+Question: quelles sont les catégories de défauts
+Intent: defect_categories
+Tables: dim_defaut
+Template SQL: defect_categories
+Réponse attendue:
+Afficher les catégories distinctes de défauts.
+
+---
+
+Question: quels sont les défauts lavage
+Intent: lavage_defects_summary
+Tables: fact_defauts, dim_defaut
+Template SQL: lavage_defects_summary
+Réponse attendue:
+Afficher les défauts dont type_ligne_vente = Lavage.
+
+---
+
+Question: quelles sont les catégories de lavage
+Intent: lavage_defect_categories
+Tables: fact_defauts, dim_defaut
+Template SQL: lavage_defect_categories
+Réponse attendue:
+Afficher les catégories défaut liées au type Lavage.
+
+---
+
+Question: y a-t-il des problèmes qualité critiques
+Intent: critical_quality
+Tables: fact_defauts, dim_defaut, dim_atelier
+Template SQL: critical_quality
+Réponse attendue:
+Afficher les défauts ou ateliers avec volume élevé de défauts.
+
+---
+
+Question: combien de défauts à la date 2025-01-25
+Intent: defects_by_date
+Tables: fact_defauts, dim_date, dim_defaut
+Template SQL: defects_by_date
+Réponse attendue:
+Afficher la quantité totale de défauts pour la date demandée.
+
+---
+
+Question: quels défauts à la date 2025-01-25
+Intent: defects_by_date
+Tables: fact_defauts, dim_date, dim_defaut
+Template SQL: defects_by_date
+Réponse attendue:
+Lister les défauts observés à cette date.
+
+---
+
+Question: de quel atelier viennent les défauts
+Intent: defects_by_workshop
+Tables: fact_defauts, dim_atelier
+Template SQL: top_defect_workshops
+Réponse attendue:
+Afficher les défauts par atelier.
+
+---
+
+Question: défauts du client CALVIN KLEIN
+Intent: defects_by_client
+Tables: fact_defauts, dim_client, dim_defaut
+Template SQL: defects_by_client
+Réponse attendue:
+Afficher les défauts associés au client.
+
+============================================================
+CLIENTS
+============================================================
+
+Question: cette référence 4500595481-EUR correspond à quel client
+Intent: client_by_reference
+Tables: dim_client
+Template SQL: client_by_reference
+Réponse attendue:
+Afficher nom_client, code_client et reference_client.
+
+---
+
+Question: cette référence client correspond à quel client
+Intent: client_by_reference
+Tables: dim_client
+Template SQL: client_by_reference
+Réponse attendue:
+Identifier le client à partir de reference_client.
+
+---
+
+Question: les références client de CALVIN KLEIN
+Intent: client_references
+Tables: dim_client
+Template SQL: client_references
+Réponse attendue:
+Lister toutes les références client du nom demandé.
+
+---
+
+Question: ce client a combien de références
+Intent: client_references_count
+Tables: dim_client
+Template SQL: client_references_count
+Réponse attendue:
+Afficher le nombre de références associées à un nom_client.
+
+---
+
+Question: liste des clients
+Intent: clients_list
+Tables: dim_client
+Template SQL: clients_list
+Réponse attendue:
+Afficher les clients distincts.
+
+---
+
+Question: combien de clients
+Intent: clients_count
+Tables: dim_client
+Template SQL: clients_count
+Réponse attendue:
+Afficher le nombre de clients distincts.
+
+============================================================
+RECEPTION
+============================================================
+
+Question: top clients réception
+Intent: top_reception_clients
+Tables: fact_reception, dim_client
+Template SQL: top_reception_clients
+Réponse attendue:
+Afficher les clients ou références client triés par total_qte_reception décroissant.
+
+---
+
+Question: le client avec la plus grande réception
+Intent: top_reception_clients
+Tables: fact_reception, dim_client
+Template SQL: top_reception_clients
+Réponse attendue:
+Afficher le premier client avec la plus grande quantité réceptionnée.
+
+---
+
+Question: la référence client avec la top réception
+Intent: top_reception_clients
+Tables: fact_reception, dim_client
+Template SQL: top_reception_clients
+Réponse attendue:
+Afficher la référence client avec le plus grand total_qte_reception.
+
+---
+
+Question: quantité réceptionnée pour CALVIN KLEIN
+Intent: reception_by_client
+Tables: fact_reception, dim_client
+Template SQL: reception_by_client
+Réponse attendue:
+Afficher total_qte_reception et total_nb_receptions pour le client.
+
+---
+
+Question: quantité réceptionnée pour la référence 4500596899-TEO
+Intent: reception_by_reference_client
+Tables: fact_reception, dim_client
+Template SQL: reception_by_reference_client
+Réponse attendue:
+Afficher la réception totale pour la référence client exacte.
+
+---
+
+Question: quels opérateurs ont traité le plus de réceptions
+Intent: top_operators
+Tables: fact_reception, dim_operateur
+Template SQL: top_operators
+Réponse attendue:
+Afficher les opérateurs triés par nombre ou quantité de réceptions.
+
+---
+
+Question: quel opérateur a enregistré le plus de quantité
+Intent: top_operators
+Tables: fact_reception, dim_operateur
+Template SQL: top_operators
+Réponse attendue:
+Afficher les opérateurs classés par total_qte_reception.
+
+---
+
+Question: quelle quantité a été réceptionnée aujourd’hui
+Intent: daily_reception
+Tables: fact_reception, dim_date
+Template SQL: daily_reception
+Réponse attendue:
+Afficher total_qte_reception du jour.
+
+---
+
+Question: quelle quantité a été réceptionnée à la date 2025-01-25
+Intent: reception_by_date
+Tables: fact_reception, dim_date
+Template SQL: reception_by_date
+Réponse attendue:
+Afficher la quantité réceptionnée à cette date.
+
+---
+
+Question: qui a enregistré la quantité du client CALVIN KLEIN
+Intent: client_reception_operator
+Tables: fact_reception, dim_client, dim_operateur, dim_date
+Template SQL: client_reception_operator
+Réponse attendue:
+Afficher opérateur, date, quantité réceptionnée pour le client.
+
+---
+
+Question: à quelle date le client CALVIN KLEIN a reçu une quantité
+Intent: client_reception_dates
+Tables: fact_reception, dim_client, dim_date
+Template SQL: client_reception_dates
+Réponse attendue:
+Afficher les dates de réception du client avec quantités.
+
+---
+
+Question: combien de réceptions par opérateur
+Intent: top_operators
+Tables: fact_reception, dim_operateur
+Template SQL: top_operators
+Réponse attendue:
+Afficher les opérateurs et total_nb_receptions.
+
+============================================================
+OPERATEURS
+============================================================
+
+Question: combien d’opérateurs
+Intent: operators_count
+Tables: dim_operateur
+Template SQL: operators_count
+Réponse attendue:
+Afficher le nombre d’opérateurs.
+
+---
+
+Question: quels sont les opérateurs
+Intent: operators_list
+Tables: dim_operateur
+Template SQL: operators_list
+Réponse attendue:
+Lister les opérateurs/matricules.
+
+---
+
+Question: liste des opérateurs
+Intent: operators_list
+Tables: dim_operateur
+Template SQL: operators_list
+Réponse attendue:
+Afficher les matricules disponibles.
+
+============================================================
+ATELIERS
+============================================================
+
+Question: quels sont nos ateliers
+Intent: workshops_list
+Tables: dim_atelier
+Template SQL: workshops_list
+Réponse attendue:
+Lister les ateliers.
+
+---
+
+Question: quels ateliers existent
+Intent: workshops_list
+Tables: dim_atelier
+Template SQL: workshops_list
+Réponse attendue:
+Lister les ateliers.
+
+---
+
+Question: quels ateliers ont travaillé à la date 2025-01-25
+Intent: workshops_by_period
+Tables: fact_defauts, dim_atelier, dim_date
+Template SQL: workshops_by_period
+Réponse attendue:
+Afficher les ateliers ayant enregistré des défauts ou activité à cette date.
+
+============================================================
+DATES / PERIODES
+============================================================
+
+Question: données du jour
+Intent: daily_summary
+Tables: fact_reception, fact_defauts, fact_stock_jalon_commande, dim_date
+Template SQL: daily_summary
+Réponse attendue:
+Afficher un résumé des réceptions, défauts et encours du jour.
+
+---
+
+Question: résumé de la semaine
+Intent: weekly_summary
+Tables: fact_reception, fact_defauts, dim_date
+Template SQL: weekly_summary
+Réponse attendue:
+Afficher les principaux KPI de la semaine.
+
+---
+
+Question: résumé global
+Intent: global_kpis
+Tables: dim_commande, fact_reception, fact_defauts, fact_stock_jalon_commande
+Template SQL: global_kpis
+Réponse attendue:
+Afficher total_commandes, total_reception, total_defauts, total_defauts_lavage et nb_flux_mutualises.

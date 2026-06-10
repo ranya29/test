@@ -1,0 +1,17 @@
+# Environnement virtuel
+.venv/
+
+# Python
+__pycache__/
+*.pyc
+.env
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+
+# VS Code
+.vscode/
+
+# Windows
+.DS_Store

@@ -1,0 +1,554 @@
+---
+Intent: orders_summary
+Tool: orders_summary
+Entities:
+
+Description:
+Répondre aux questions sur le nombre total de commandes et le résumé global des commandes.
+
+Questions exemples:
+- combien de commandes avons-nous
+- combien de commandes
+- nombre total de commandes
+- total commandes
+- combien on a de commandes
+- statistiques commandes
+- résumé commandes
+- vue globale des commandes
+- commandes globales
+- volume commandes
+- total des commandes exportées
+---
+
+---
+Intent: order_status
+Tool: order_status
+Entities:
+reference_commande
+
+Description:
+Répondre aux questions sur l’état, la position, le suivi ou l’avancement d’une commande précise.
+
+Questions exemples:
+- où est la commande CP251851
+- état de la commande CP251851
+- position commande CP251851
+- dans quel jalon est la commande CP251851
+- suivi commande CP251851
+- avancement commande CP251851
+- quelle est la situation de la commande CP251851
+---
+
+---
+Intent: orders_by_client
+Tool: orders_by_client
+Entities:
+client_name
+
+Description:
+Lister ou analyser les commandes associées à un client précis.
+
+Questions exemples:
+- quelles commandes pour le client Calvin Klein
+- commandes du client Calvin Klein
+- liste des commandes Calvin Klein
+- commandes associées à Calvin Klein
+- quantité commandée par client Calvin Klein
+---
+
+---
+Intent: critical_orders
+Tool: critical_orders
+Entities:
+
+Description:
+Identifier les commandes critiques selon retard export, durée jalon élevée, reste positif élevé ou risque production.
+
+Questions exemples:
+- quelles commandes sont critiques
+- commandes critiques
+- commandes à risque
+- commandes bloquées
+- commandes avec retard important
+- commandes avec reste jalon élevé
+- commandes avec durée jalon élevée
+- quelles commandes faut-il prioriser
+---
+
+---
+Intent: orders_export_delay
+Tool: orders_export_delay
+Entities:
+
+Description:
+Répondre aux questions sur les commandes exportées réellement en retard.
+
+Questions exemples:
+- quelles commandes sont exportées en retard
+- commandes avec retard export
+- commandes exportées après la date prévue
+- retard export réel
+- commandes dont date_export est supérieure à date_export_prevue
+---
+
+---
+Intent: orders_export_advance
+Tool: orders_export_advance
+Entities:
+
+Description:
+Répondre aux questions sur les commandes exportées en avance.
+
+Questions exemples:
+- quelles commandes sont exportées en avance
+- commandes avec export avant la date prévue
+- commandes dont date_export est inférieure à date_export_prevue
+- export en avance
+---
+
+---
+Intent: total_reception
+Tool: total_reception
+Entities:
+
+Description:
+Répondre aux questions sur la quantité totale réceptionnée et le nombre global de réceptions.
+
+Questions exemples:
+- quantité totale réception
+- total réception
+- combien de pièces réceptionnées
+- nombre total de réceptions
+- réception globale
+- combien on a réceptionné au total
+---
+
+---
+Intent: reception_by_client
+Tool: reception_by_client
+Entities:
+client_name
+
+Description:
+Répondre aux questions sur la quantité réceptionnée pour un client précis.
+
+Questions exemples:
+- combien la quantité réception de client Calvin Klein
+- quantité réceptionnée pour le client Calvin Klein
+- total réception client Calvin Klein
+- combien a reçu le client Calvin Klein
+- réception du client Calvin Klein
+- quantité reçue par client
+- combien de pièces réceptionnées pour Calvin Klein
+---
+
+---
+Intent: top_reception_clients
+Tool: top_reception_clients
+Entities:
+
+Description:
+Classer les clients selon la quantité totale réceptionnée.
+
+Questions exemples:
+- quels sont les top clients réception
+- top clients réception
+- clients avec le plus de réception
+- classement clients par quantité réceptionnée
+- meilleurs clients par réception
+- top quantité réception par client
+- quels clients ont reçu le plus de quantité
+---
+
+---
+Intent: reception_by_operator
+Tool: reception_by_operator
+Entities:
+operator
+
+Description:
+Répondre aux questions sur la quantité réceptionnée par opérateur ou matricule.
+
+Questions exemples:
+Questions exemples:
+- opérateur 216
+- opérateur 325
+- réception opérateur
+- réception par opérateur
+- quantité réceptionnée opérateur
+- réception matricule
+- quantité par matricule
+- réception utilisateur
+- combien a réceptionné l'opérateur
+- quantité réceptionnée par opérateur 216
+---
+
+---
+Intent: reception_by_date
+Tool: reception_by_date
+Entities:
+date
+
+Description:
+Répondre aux questions sur les réceptions par date, jour, semaine, mois ou période.
+
+Questions exemples:
+- réception aujourd’hui
+- réception par date
+- quantité réceptionnée ce mois
+- quantité réceptionnée cette semaine
+- réception du 2025-03-15
+- évolution des réceptions par mois
+---
+
+---
+Intent: top_defects
+Tool: top_defects
+Entities:
+
+Description:
+Répondre aux questions sur les défauts qualité les plus fréquents tous types confondus.
+
+Questions exemples:
+- quels défauts sont les plus fréquents
+- top défauts
+- défauts qualité principaux
+- défauts les plus répétés
+- classement des défauts
+- défauts dominants
+---
+
+---
+Intent: lavage_defects_summary
+Tool: lavage_defects_summary
+Entities:
+
+Description:
+Répondre aux questions sur les défauts lavage les plus fréquents.
+
+Questions exemples:
+- quels défauts lavage sont les plus fréquents
+- top défauts lavage
+- défauts lavage principaux
+- défauts les plus fréquents dans le lavage
+- statistiques défauts lavage
+- problèmes qualité lavage
+---
+
+---
+Intent: defects_by_client
+Tool: defects_by_client
+Entities:
+client_name
+
+Description:
+Répondre aux questions sur les défauts associés à un nom_client précis. Les défauts sont analysés par reference_client.
+
+Questions exemples:
+- défauts du client x
+- qualité client Calvin Klein
+- problèmes qualité HESSNATUR
+- quels défauts pour le client MUSTANG
+- défauts client TEDDY SMITH
+- défauts qualité du client 
+- total défauts pour 
+- défauts par client 
+- quels sont les défauts associés à 
+---
+
+---
+Intent: defects_by_atelier
+Tool: defects_by_atelier
+Entities:
+atelier
+
+Description:
+Répondre aux questions sur les défauts par atelier.
+
+Questions exemples:
+- quels ateliers ont le plus de défauts
+- défauts par atelier
+- top ateliers défauts
+- atelier avec le plus de défauts
+- qualité par atelier
+- défauts dans atelier WIC
+---
+
+---
+Intent: defects_by_defect
+Tool: defects_by_defect
+Entities:
+defect
+
+Description:
+Répondre aux questions sur un défaut précis.
+
+Questions exemples:
+- combien de défauts couleur clair
+- défaut abrasion forte
+- total défaut tâches diverses
+- quantité du défaut trou
+- analyser le défaut couleur clair
+---
+
+---
+Intent: defects_by_date
+Tool: defects_by_date
+Entities:
+date
+
+Description:
+Répondre aux questions sur les défauts par date, mois, semaine ou période.
+
+Questions exemples:
+- défauts aujourd’hui
+- défauts ce mois
+- défauts par date
+- évolution des défauts
+- défauts par semaine
+- défauts du 2025-03-15
+---
+
+---
+Intent: quality_kpis
+Tool: quality_kpis
+Entities:
+
+Description:
+Répondre aux questions sur les indicateurs qualité globaux.
+
+Questions exemples:
+- kpi qualité
+- indicateurs qualité
+- total défauts
+- combien de défauts
+- résumé qualité
+- tableau qualité
+---
+
+---
+Intent: wip_by_client
+Tool: wip_by_client
+Entities:
+client_name
+
+Description:
+Répondre aux questions sur le WIP, l’encours, le reste jalon ou le stock jalon d’un client. Utiliser fact_stock_jalon_commande pour éviter le surcomptage historique.
+
+Questions exemples:
+- quel est le wip du client Calvin Klein
+- encours du client Calvin Klein
+- reste jalon client Calvin Klein
+- quantité en cours pour client Calvin Klein
+- wip par client
+- stock jalon du client Calvin Klein
+- où se trouve le stock du client Calvin Klein
+---
+
+---
+Intent: wip_by_jalon
+Tool: wip_by_jalon
+Entities:
+
+Description:
+Répondre aux questions sur le WIP ou l’encours par jalon.
+
+Questions exemples:
+- wip par jalon
+- encours par jalon
+- quantité en cours par jalon
+- stock par jalon
+- quels jalons ont le plus de wip
+- répartition du wip par jalon
+---
+
+---
+Intent: slow_jalons
+Tool: slow_jalons
+Entities:
+
+Description:
+Répondre aux questions sur les jalons avec durée moyenne élevée ou ralentissement.
+
+Questions exemples:
+- quels jalons ont la durée moyenne la plus élevée
+- jalons les plus lents
+- jalons avec durée élevée
+- ralentissement par jalon
+- durée moyenne par jalon
+- quels jalons ralentissent la production
+- jalons qui prennent le plus de temps
+---
+
+---
+Intent: blocked_jalons
+Tool: blocked_jalons
+Entities:
+
+Description:
+Répondre aux questions sur les jalons avec accumulation, reste positif élevé ou blocage potentiel.
+
+Questions exemples:
+- quels jalons bloquent la production
+- jalons bloquants
+- jalons avec accumulation
+- jalons avec reste positif élevé
+- blocage production
+- où la production est bloquée
+- quel jalon a le plus de reste
+---
+
+---
+Intent: flux_mutualises
+Tool: flux_mutualises
+Entities:
+
+Description:
+Répondre aux questions sur les restes négatifs et flux mutualisés.
+
+Questions exemples:
+- flux mutualisés
+- reste négatif
+- commandes avec reste négatif
+- sorties mélangées
+- quantité négative dans jalon
+- mouvements mutualisés
+---
+
+---
+Intent: movements_by_order
+Tool: movements_by_order
+Entities:
+reference_commande
+
+Description:
+Répondre aux questions sur l’historique détaillé des mouvements d’une commande.
+
+Questions exemples:
+- mouvements de la commande CP251851
+- historique mouvement commande CP251851
+- entrées sorties commande CP251851
+- détail mouvement wip commande
+---
+
+---
+Intent: client_references
+Tool: client_references
+Entities:
+client_name
+
+Description:
+Trouver les références client, codes client ou clients correspondant à un nom.
+
+Questions exemples:
+- références 
+- références du client Calvin  Klein
+- codes HESSNATUR
+- références associées à MUSTANG
+- quelles sont les références client TIGER OF SWEDEN
+- références client 
+- codes client AMERICAN VINTAGE
+- quels clients correspondent à 
+- références correspondant au nom  SANDRO
+- liste des références client GANNI
+- retrouver client par nom
+---
+
+---
+Intent: reception_by_reference_client
+Tool: reception_by_reference_client
+Entities:
+reference_client
+
+Description:
+Répondre aux questions sur la quantité réceptionnée pour une référence client précise.
+
+Questions exemples:
+- quantité réception de la référence client
+- quantité réceptionnée pour la référence 4500569189-EUR-LAN
+- réception par référence client
+- combien reçu pour une référence client
+---
+
+---
+Intent: client_summary
+Tool: client_summary
+Entities:
+client_name
+
+Description:
+Donner un résumé global d’un client : commandes, réception, défauts, WIP et références.
+
+Questions exemples:
+- résumé du client Calvin Klein
+- situation client Calvin Klein
+- fiche client Calvin Klein
+- performance client Calvin Klein
+- état global du client Calvin Klein
+---
+
+---
+Intent: global_kpis
+Tool: global_kpis
+Entities:
+
+Description:
+Répondre aux questions sur les indicateurs globaux du DWH : commandes, réception, défauts, WIP, flux.
+
+Questions exemples:
+- donne les kpi globaux
+- indicateurs globaux
+- tableau de bord global
+- résumé global production qualité réception
+- kpi dwh
+- situation globale
+---
+
+---
+Intent: production_kpis
+Tool: production_kpis
+Entities:
+
+Description:
+Répondre aux questions sur les indicateurs production, WIP, jalons, durées et blocages.
+
+Questions exemples:
+- kpi production
+- indicateurs production
+- résumé production
+- état production
+- indicateurs wip
+- indicateurs jalons
+---
+
+---
+Intent: export_kpis
+Tool: export_kpis
+Entities:
+
+Description:
+Répondre aux questions sur les exports, retards, avances et dates prévues.
+
+Questions exemples:
+- kpi export
+- indicateurs export
+- combien de commandes en retard export
+- combien de commandes exportées en avance
+- suivi export
+---
+
+---
+Intent: data_quality_kpis
+Tool: data_quality_kpis
+Entities:
+
+Description:
+Répondre aux questions sur les données manquantes ou incohérentes dans le DWH.
+
+Questions exemples:
+- données manquantes
+- commandes sans date export
+- commandes sans quantité planifiée
+- qualité des données
+- données incomplètes
+---

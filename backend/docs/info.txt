@@ -1,0 +1,21 @@
+WICMIC Group, dont le nom complet est Washing & Manufacturing International Company, est un groupe industriel textile tunisien spécialisé principalement dans la fabrication de jeans et de vêtements en denim. L’entreprise a été fondée vers 1990–1991 et possède plusieurs unités industrielles dans le nord de la Tunisie, notamment dans la région de Bizerte et Ras Jebel. Elle est considérée comme l’un des plus grands groupes textiles du pays.
+
+L’activité principale de WICMIC est la conception, la fabrication, le traitement et l’exportation de produits denim destinés principalement au marché européen. Le groupe couvre toute la chaîne de production textile, depuis le design et le développement produit jusqu’au lavage industriel, à la finition et à l’exportation du produit final.
+
+Le groupe produit plusieurs millions de pièces denim chaque année. Certaines sources mentionnent environ 8 millions de pièces produites annuellement dans les installations du groupe en Tunisie. D’autres rapports internationaux liés à l’économie circulaire indiquent que le groupe exploite jusqu’à dix sites de production et produit plus de 11 millions de vêtements par an.
+
+WICMIC met fortement l’accent sur la durabilité et la responsabilité environnementale. Depuis 2013, l’entreprise a engagé une transformation vers une production textile plus écologique et plus responsable. Le groupe affirme avoir développé un processus de production denim plus propre permettant de réduire la consommation d’eau, la quantité de colorants utilisés, la consommation énergétique et l’empreinte carbone. Le site officiel mentionne également un objectif de zéro rejet d’eau dans certains processus industriels.
+
+L’entreprise investit régulièrement dans des technologies durables et des solutions industrielles innovantes. Selon plusieurs rapports, WICMIC a consacré une partie importante de ses investissements récents aux projets liés au développement durable, notamment le traitement des eaux usées, le recyclage textile et l’optimisation énergétique.
+
+Le groupe participe également à des projets internationaux liés à l’économie circulaire et au recyclage textile. Dans le cadre du programme SwitchMed soutenu par l’ONUDI et l’Union européenne, WICMIC a collaboré avec des partenaires tunisiens et internationaux afin de développer des solutions de recyclage des déchets textiles post-industriels. Ces projets ont permis de recycler plusieurs tonnes de déchets denim afin de produire de nouveaux tissus contenant du coton recyclé.
+
+Des collaborations avec des marques internationales ont également été mentionnées. Des rapports indiquent notamment une coopération avec PVH Corp, groupe propriétaire de marques comme Calvin Klein Jeans, dans le cadre d’initiatives de recyclage textile et de production durable.
+
+WICMIC investit fortement dans la digitalisation industrielle, l’automatisation et les technologies intelligentes. L’entreprise communique régulièrement sur des projets liés à l’industrie 4.0, au smart manufacturing et à l’intelligence artificielle appliquée au textile. Plusieurs projets de fin d’études proposés par le groupe concernent la vision par ordinateur, le contrôle qualité intelligent, l’analyse d’images denim, les systèmes de recommandation IA, le NLP, l’IoT et la robotique industrielle.
+
+Les technologies mentionnées dans les projets techniques de WICMIC incluent Python, TensorFlow, PyTorch, Scikit-Learn, OpenCV, Pandas, NumPy et plusieurs frameworks d’intelligence artificielle modernes.
+
+Le groupe recrute régulièrement des profils techniques et industriels, notamment dans les domaines de l’intelligence artificielle, de la data science, de l’automatisation industrielle, du développement logiciel, de la maintenance, du textile engineering et du contrôle qualité. Chaque année, WICMIC publie des PFE Books contenant des sujets de stages pour étudiants ingénieurs et masters spécialisés.
+
+Dans sa communication publique, WICMIC met en avant plusieurs valeurs comme la mode durable, le denim responsable, la réduction de l’impact environnemental, l’innovation technologique et la transformation digitale de l’industrie textile tunisienne. Le groupe se positionne comme un acteur du “green denim” et de la production textile responsable en Tunisie.

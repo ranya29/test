@@ -1,0 +1,121 @@
+Base de données : MIC_DWH
+
+Objectif du DWH :
+Suivre les commandes, les mouvements WIP, les réceptions, les défauts et le stock par jalon afin d’aider le responsable à prendre des décisions.
+
+Dimensions :
+
+1. dim_client
+- client_key
+- reference_client
+- nom_client
+- code_client
+Utilisation : identifier le client lié à une commande, réception, défaut ou mouvement.
+
+2. dim_commande
+- commande_key
+- reference_commande
+- reference_client
+- qte_planifiee_source
+- ligne_soldee
+- date_export_prevue
+- date_export
+- code_standard
+- semaine_export_prevue
+- semaine_export
+Utilisation : suivre l’état d’une commande, sa quantité planifiée et ses dates d’export.
+
+3. dim_date
+- date_key
+- date_complete
+- annee
+- mois
+- jour
+- semaine
+- trimestre
+Utilisation : analyser les données par jour, semaine, mois, année.
+
+4. dim_jalon
+- jalon_key
+- code_jalon
+- nom_jalon
+Utilisation : suivre l’avancement d’une commande dans les différentes étapes de production.
+
+5. dim_atelier
+- atelier_key
+- nom_atelier
+Utilisation : analyser les défauts par atelier.
+
+6. dim_defaut
+- defaut_key
+- nom_defaut
+- categorie_defaut
+- type_ligne_vente
+Utilisation : analyser les défauts qualité.
+
+7. dim_mouvement
+- mouvement_key
+- date_comptabilisation
+- reference_client
+- reference_commande
+- code_jalon
+- qte_entree
+- qte_sortie
+- qte_encours
+- sortie_vers_venue_de
+- type_mouvement
+Utilisation : historique détaillé des mouvements.
+
+8. dim_operateur
+- operateur_key
+- matricule
+Utilisation : suivre les réceptions par opérateur.
+
+Tables de faits :
+
+1. fact_mouvement_wip
+Mesures :
+- qte_entree
+- qte_sortie
+- qte_encours
+Liens :
+- commande_key
+- client_key
+- jalon_key
+- jalon_lie_key
+- date_key
+Utilisation : suivre les mouvements et l’encours WIP des commandes.
+
+2. fact_stock_jalon_commande
+Mesures :
+- qte_entree_totale_jalon
+- qte_sortie_totale_jalon
+- reste_jalon
+- nb_mouvements_jalon
+- duree_jalon_heures
+Liens :
+- commande_key
+- client_key
+- jalon_key
+- date_key
+Utilisation : suivre le stock restant par commande et par jalon.
+
+3. fact_reception
+Mesures :
+- qte_reception
+- nb_receptions
+Liens :
+- operateur_key
+- client_key
+- date_key
+Utilisation : analyser les quantités réceptionnées par client, opérateur et date.
+
+4. fact_defauts
+Mesures :
+- qte_defaut
+Liens :
+- client_key
+- date_key
+- defaut_key
+- atelier_key
+Utilisation : analyser les défauts par client, date, type de défaut et atelier.

@@ -1,0 +1,667 @@
+Base source: PFEEncours
+Base décisionnelle: MIC_DWH
+Entreprise: WICMIC Group
+
+---
+
+Concept: Objectif métier du projet
+
+Définition:
+Le projet sert à aider le responsable à suivre les commandes, les quantités en cours, les réceptions, les défauts qualité, les jalons de production et les exportations.
+
+Contexte:
+Dans la société WICMIC Group, une commande passe par plusieurs grandes phases.
+Dans ce projet, la phase principale étudiée est la grande phase Lavage.
+Avant la phase Lavage, les commandes peuvent passer par la phase Couture, réalisée dans plusieurs ateliers.
+
+Objectif de l’agent IA:
+- comprendre les questions métier
+- interroger le DWH
+- expliquer les résultats
+- détecter les retards, blocages, défauts et anomalies
+- proposer des recommandations au responsable
+
+---
+
+Concept: Atelier
+
+Définition:
+Un atelier représente une zone ou un groupe de traitement avant ou pendant la phase Lavage.
+
+Table DWH:
+dim_atelier
+
+Colonnes:
+atelier_key: clé technique de l’atelier
+nom_atelier: nom de l’atelier
+
+Exemples:
+Autres
+FIC
+Travaux externes
+WIC
+WIC2
+
+Utilisation:
+Analyser les défauts par atelier.
+Identifier les ateliers qui génèrent le plus de défauts.
+Aider à localiser les problèmes qualité.
+
+---
+
+Concept: Client
+
+Définition:
+Le client représente la marque ou le donneur d’ordre associé à une commande.
+
+Table DWH:
+dim_client
+
+Colonnes:
+client_key: clé technique
+reference_client: référence client utilisée dans les faits
+nom_client: nom du client
+code_client: combinaison plus précise entre nom_client et reference_client
+
+Règle importante:
+Un même client peut avoir plusieurs références.
+La colonne code_client est plus précise pour les visualisations Power BI.
+
+Exemple:
+reference_client = 00114
+nom_client = HESSNATUR
+code_client = HESSNATUR_00114
+
+Utilisation:
+Analyser les commandes par client.
+Analyser les défauts par client.
+Analyser les réceptions par client.
+Analyser les retards par client.
+
+---
+
+Concept: Commande
+
+Définition:
+Une commande représente une demande de production ou d’exportation.
+Elle est identifiée par reference_commande.
+
+Table DWH:
+dim_commande
+
+Colonnes:
+commande_key: clé technique
+reference_commande: identifiant de la commande
+reference_client: client associé à la commande
+qte_planifiee_source: quantité prévue à produire
+ligne_soldee: indique si la commande est soldée
+date_export_prevue: date prévue d’export
+date_export: date réelle d’export
+code_standard: code standard du produit
+semaine_export_prevue: semaine prévue d’export
+semaine_export: semaine réelle d’export
+
+Règles:
+Une commande soldée a ligne_soldee = 1.
+Une commande non soldée a ligne_soldee = 0.
+Si ligne_soldee est NULL, le statut de la commande est inconnu.
+Si date_export_prevue est NULL, le retard ne peut pas être calculé.
+Si date_export est NULL, l’export réel est inconnu.
+Si qte_planifiee_source est NULL, la quantité planifiée est inconnue.
+
+Commande en retard:
+Une commande est en retard si:
+- date_export_prevue < date actuelle
+- et ligne_soldee = 0
+
+Commande exportée:
+Une commande est exportée si date_export est renseignée.
+
+Commande critique:
+Une commande peut être critique si:
+- elle est en retard
+- ou elle est non soldée proche de la date export prévue
+- ou elle a un reste_jalon positif élevé
+- ou elle a une duree_jalon_heures élevée
+- ou elle a une quantité de défaut élevée
+
+Attention:
+Ne pas supprimer automatiquement les valeurs NULL.
+Les valeurs NULL doivent être interprétées comme information indisponible ou statut inconnu.
+
+---
+
+Concept: Date
+
+Définition:
+La dimension date sert à analyser les faits par jour, semaine, mois, trimestre et année.
+
+Table DWH:
+dim_date
+
+Colonnes:
+date_key: clé de date au format AAAAMMJJ
+date_complete: date réelle
+annee
+mois
+jour
+semaine
+trimestre
+
+Intervalle:
+La dimension date couvre l’intervalle du 01/01/2024 au 29/12/2028.
+
+Utilisation:
+Analyser les mouvements par date.
+Analyser les défauts par date.
+Analyser les réceptions par date.
+Analyser les exports par semaine ou mois.
+
+---
+
+Concept: Défaut qualité
+
+Définition:
+Un défaut qualité représente un problème détecté sur une pièce ou une commande.
+Les défauts peuvent correspondre à des articles classés deuxième choix.
+
+Table DWH:
+dim_defaut
+
+Colonnes:
+defaut_key: clé technique du défaut
+nom_defaut: nom du défaut
+categorie_defaut: petite phase ou catégorie du défaut
+type_ligne_vente: grande phase, par exemple Lavage, Tissu ou Piquage
+
+Exemples:
+Rags Fort
+3ème choix
+Abrasion forte
+Bicolore
+Couleur Clair
+
+Règle:
+Dans ce projet, beaucoup de défauts sont liés à la grande phase Lavage.
+categorie_defaut représente une sous-catégorie ou petite phase.
+type_ligne_vente représente la grande phase.
+
+Utilisation:
+Identifier les défauts les plus fréquents.
+Identifier les catégories de défauts.
+Analyser les défauts par client, date et atelier.
+Détecter les problèmes qualité critiques.
+
+---
+
+Concept: Opérateur
+
+Définition:
+Un opérateur représente la personne ou l’identifiant qui réceptionne les quantités.
+
+Table DWH:
+dim_operateur
+
+Colonnes:
+operateur_key: clé technique
+matricule: matricule de l’opérateur
+
+Utilisation:
+Analyser les réceptions par opérateur.
+Identifier les opérateurs ayant traité le plus de réceptions.
+
+---
+
+Concept: Jalon
+
+Définition:
+Un jalon représente une étape d’avancement dans le processus de production.
+
+Table DWH:
+dim_jalon
+
+Colonnes:
+jalon_key: clé technique
+code_jalon: code numérique du jalon
+nom_jalon: nom du jalon
+
+Exemples:
+Lavage
+Laser
+Contrôle
+Emballage
+Réparation
+Stock Expédition
+
+Utilisation:
+Suivre l’avancement d’une commande.
+Identifier les étapes bloquantes.
+Analyser les quantités entrées, sorties et restantes.
+Analyser la durée passée dans chaque jalon.
+
+Synonymes:
+jalon = étape = phase = avancement
+
+---
+
+Concept: Fact défauts
+
+Définition:
+fact_defauts contient les quantités de défauts par client, date, défaut et atelier.
+
+Table DWH:
+fact_defauts
+
+Colonnes:
+defaut_fact_key: clé technique du fait
+client_key: client concerné
+date_key: date du défaut
+defaut_key: type de défaut
+atelier_key: atelier associé
+qte_defaut: quantité de défauts
+
+Dimensions associées:
+dim_client
+dim_date
+dim_defaut
+dim_atelier
+
+Mesure principale:
+qte_defaut
+
+Utilisation:
+Analyser les défauts par client.
+Analyser les défauts par atelier.
+Analyser les défauts par catégorie.
+Identifier les problèmes qualité critiques.
+Suivre les quantités deuxième choix.
+
+Règle:
+Si qte_defaut est élevée, il faut analyser:
+- nom_defaut
+- categorie_defaut
+- type_ligne_vente
+- atelier
+- client
+- date
+
+---
+
+Concept: Fact mouvement WIP
+
+Définition:
+fact_mouvement_wip enregistre chaque flux de quantité d’une commande entre les jalons.
+Cette table représente l’historique détaillé des mouvements.
+
+Table DWH:
+fact_mouvement_wip
+
+Colonnes:
+mouvement_key: clé technique du mouvement
+commande_key: commande concernée
+client_key: client concerné
+jalon_key: jalon du mouvement
+jalon_lie_key: jalon lié au flux
+date_key: date du mouvement
+qte_entree: quantité entrée
+qte_sortie: quantité sortie
+qte_encours: quantité en cours
+
+Règles de flux:
+Si qte_entree = 0 et qte_sortie > 0, alors le mouvement est un flux de sortie.
+Si qte_entree > 0 et qte_sortie = 0, alors le mouvement est un flux d’entrée.
+Si qte_entree > 0 et qte_sortie > 0, alors le mouvement est mixte ou nécessite vérification.
+Si qte_entree = 0 et qte_sortie = 0, alors le mouvement ne représente pas un flux quantitatif significatif.
+
+Définition WIP:
+Le WIP représente les quantités en cours de production.
+
+Utilisation:
+Suivre l’historique des mouvements d’une commande.
+Analyser les quantités entrées et sorties par jalon.
+Analyser l’encours de production.
+Détecter les flux anormaux.
+Identifier les commandes qui bougent beaucoup dans le processus.
+
+---
+
+Concept: Fact réception
+
+Définition:
+fact_reception met l’accent sur les quantités réceptionnées.
+Cette table est agrégée par client, opérateur et date.
+Elle n’est pas détaillée par commande.
+
+Table DWH:
+fact_reception
+
+Colonnes:
+reception_key: clé technique de réception
+operateur_key: opérateur qui a réceptionné
+client_key: client concerné
+date_key: date de réception
+qte_reception: quantité réceptionnée
+nb_receptions: nombre de réceptions
+
+Dimensions associées:
+dim_operateur
+dim_client
+dim_date
+
+Mesures:
+qte_reception
+nb_receptions
+
+Utilisation:
+Analyser les quantités réceptionnées.
+Analyser les réceptions par opérateur.
+Analyser les réceptions par client.
+Suivre l’activité de réception.
+
+Règle importante:
+fact_reception est par client, pas par commande.
+Il ne faut pas l’utiliser pour donner le détail exact d’une commande.
+
+---
+
+Concept: Fact stock jalon commande
+
+Définition:
+fact_stock_jalon_commande prend une commande et identifie les jalons par lesquels elle passe.
+Elle agrège les entrées, sorties, restes, mouvements et durées par commande et jalon.
+
+Table DWH:
+fact_stock_jalon_commande
+
+Colonnes:
+stock_jalon_key: clé technique
+commande_key: commande concernée
+client_key: client concerné
+jalon_key: jalon concerné
+date_key: date du dernier mouvement sur ce jalon
+qte_entree_totale_jalon: somme de toutes les quantités entrées dans le jalon
+qte_sortie_totale_jalon: somme de toutes les quantités sorties du jalon
+reste_jalon: quantité restante dans le jalon
+nb_mouvements_jalon: nombre de mouvements entrée + sortie
+duree_jalon_heures: durée passée par la commande dans ce jalon
+
+Formule logique:
+reste_jalon = qte_entree_totale_jalon - qte_sortie_totale_jalon
+
+Interprétation de reste_jalon:
+Si reste_jalon > 0, il reste une quantité dans le jalon.
+Si reste_jalon = 0, la quantité entrée est égale à la quantité sortie.
+Si reste_jalon < 0, cela ne signifie pas forcément un blocage.
+Un reste_jalon négatif peut indiquer:
+- une sortie groupée avec une autre commande
+- un mélange avec d’autres commandes
+- une entrée non enregistrée dans le système
+- une saisie manuelle non tracée
+- une anomalie de données
+
+Interprétation de duree_jalon_heures:
+Si duree_jalon_heures est élevée, cela peut indiquer un retard ou un blocage.
+Si duree_jalon_heures = 0, cela peut indiquer:
+- un seul mouvement
+- une durée non mesurable
+- un passage très rapide
+- une donnée insuffisante
+
+Utilisation:
+Identifier les jalons bloquants.
+Identifier les commandes avec reste_jalon positif élevé.
+Analyser les durées par jalon.
+Analyser les commandes qui restent trop longtemps dans une étape.
+Calculer les alertes de production.
+
+---
+
+Concept: Commande critique
+
+Définition:
+Une commande critique est une commande qui nécessite une attention prioritaire du responsable.
+
+Conditions possibles:
+- commande non soldée avec date_export_prevue dépassée
+- commande proche de la date export prévue mais non soldée
+- reste_jalon positif élevé
+- duree_jalon_heures élevée
+- qte_defaut élevée
+- flux anormal
+- données manquantes importantes
+
+Règles:
+Ne pas considérer automatiquement reste_jalon négatif comme blocage.
+Si reste_jalon est négatif, le signaler comme anomalie possible.
+Si date_export_prevue est NULL, dire que le retard ne peut pas être calculé.
+Si ligne_soldee est NULL, dire que le statut de solde est inconnu.
+
+Réponse attendue:
+Lister les commandes critiques.
+Expliquer la raison de criticité.
+Donner une recommandation claire.
+
+---
+
+Concept: Flux anormal
+
+Définition:
+Un flux anormal est un mouvement ou une situation qui peut indiquer une incohérence ou un manque de traçabilité.
+
+Cas possibles:
+qte_sortie > 0 et qte_entree = 0
+reste_jalon < 0
+date_export_prevue NULL pour une commande active
+ligne_soldee NULL
+qte_planifiee_source NULL
+duree_jalon_heures = 0 avec mouvement unique
+
+Interprétation:
+Un flux anormal ne signifie pas toujours une erreur réelle.
+Il peut être dû à une sortie groupée, une saisie manuelle, un manque d’enregistrement d’entrée ou un mélange entre commandes.
+
+Recommandation:
+Signaler comme anomalie possible et recommander une vérification humaine.
+
+---
+
+Concept: Phase Lavage
+
+Définition:
+La phase Lavage est la grande phase principale étudiée dans ce projet.
+
+Sources liées:
+dim_defaut.type_ligne_vente = Lavage
+dim_defaut.categorie_defaut
+dim_jalon
+fact_defauts
+fact_mouvement_wip
+fact_stock_jalon_commande
+
+Utilisation:
+Analyser les défauts liés au lavage.
+Suivre les commandes dans les jalons de lavage.
+Identifier les blocages dans les étapes de lavage.
+Détecter les commandes à risque dans la phase lavage.
+
+Règle:
+Quand l’utilisateur parle de production, il faut prioriser l’analyse autour de la phase Lavage si la question n’est pas plus spécifique.
+
+---
+
+Concept: KPI retard
+
+Définition:
+Le KPI retard mesure les commandes qui dépassent leur date export prévue.
+
+Formule:
+nombre de commandes en retard / nombre total de commandes
+
+Condition retard:
+date_export_prevue < date actuelle
+et ligne_soldee = 0
+
+Table principale:
+dim_commande
+
+Attention:
+Exclure ou signaler les commandes dont date_export_prevue est NULL.
+
+---
+
+Concept: KPI défaut
+
+Définition:
+Le KPI défaut mesure les quantités de défauts qualité.
+
+Formule:
+somme(qte_defaut)
+
+Tables:
+fact_defauts
+dim_defaut
+dim_atelier
+dim_client
+
+Analyses possibles:
+par client
+par atelier
+par catégorie
+par type_ligne_vente
+par date
+
+---
+
+Concept: KPI WIP
+
+Définition:
+Le KPI WIP mesure les quantités en cours de production.
+
+Formule:
+somme(qte_encours)
+
+Table:
+fact_mouvement_wip
+
+Analyses possibles:
+par commande
+par client
+par jalon
+par date
+
+---
+
+Concept: KPI stock jalon
+
+Définition:
+Le KPI stock jalon mesure les quantités restantes par commande et jalon.
+
+Formules:
+total entrée = somme(qte_entree_totale_jalon)
+total sortie = somme(qte_sortie_totale_jalon)
+reste = somme(reste_jalon)
+durée moyenne = moyenne(duree_jalon_heures)
+
+Table:
+fact_stock_jalon_commande
+
+Attention:
+reste_jalon négatif doit être interprété comme anomalie possible, pas comme blocage.
+
+---
+
+Concept: Synonymes métier
+
+Commande = ordre = OF = ordre de fabrication
+Client = marque = donneur d’ordre
+Jalon = étape = phase = avancement
+WIP = encours = production en cours
+Défaut = problème qualité = non-conformité = deuxième choix
+Export = livraison = expédition
+Reste jalon = quantité restante = quantité bloquée si positif
+Réception = scan = entrée produit
+Commande critique = commande urgente = commande prioritaire
+Lavage = phase lavage = traitement lavage
+
+---
+
+Concept: Règles générales de réponse de l’agent
+
+Règles:
+L’agent doit utiliser les données SQL fournies.
+L’agent ne doit pas inventer une cause non présente dans les données.
+Si une cause n’est pas disponible, il doit écrire: cause non disponible dans les données.
+Si une valeur est NULL, il doit expliquer que l’information est indisponible.
+Si reste_jalon est négatif, il doit le signaler comme anomalie possible.
+Si reste_jalon est positif et élevé, il peut le considérer comme blocage potentiel.
+Si duree_jalon_heures est élevée, il peut signaler un retard ou blocage potentiel.
+L’agent doit toujours proposer une recommandation claire et prudente.
+
+Format recommandé:
+Résumé
+Analyse
+Anomalies ou limites
+Recommandation
+
+---
+
+Concept: Règles de décision avancées
+
+Commande critique:
+Une commande est critique si:
+- elle est non soldée
+- et date_export_prevue est dépassée
+- ou elle a un reste_jalon positif élevé
+- ou elle a une duree_jalon_heures élevée
+- ou elle a une quantité de défaut élevée
+
+Attention:
+Ne pas considérer automatiquement un reste_jalon négatif comme un blocage.
+Un reste_jalon négatif doit être signalé comme anomalie de données ou sortie groupée possible.
+
+Flux anormal:
+Un flux est anormal si:
+- qte_sortie > 0 et qte_entree = 0
+- ou reste_jalon < 0
+- ou date_export_prevue est NULL pour une commande active
+
+Recommandation:
+Si reste_jalon est élevé, vérifier le jalon concerné.
+Si duree_jalon_heures est élevée, contacter l’atelier ou le responsable du jalon.
+Si qte_defaut est élevée, analyser la catégorie_defaut et l’atelier.
+Si les données sont NULL, indiquer que l’analyse est limitée.
+
+---
+
+
+Règle client / référence client / commande:
+
+Un même nom_client peut avoir plusieurs reference_client.
+Un même reference_client peut être lié à plusieurs commandes.
+Une commande est identifiée par reference_commande.
+
+Niveaux d’analyse:
+- nom_client: niveau global client.
+- reference_client: niveau détaillé client / marché / commande commerciale.
+- reference_commande: niveau commande production.
+- nom_jalon: niveau étape de production.
+
+Réception:
+Les quantités réceptionnées peuvent être agrégées par nom_client pour une vue globale,
+ou par reference_client pour une vue détaillée.
+
+Défauts:
+Les défauts peuvent être agrégés par nom_client pour connaître le total global d’un client,
+ou par reference_client pour identifier les références les plus problématiques.
+
+WIP / stock jalon:
+Le WIP doit être analysé au niveau commande et jalon.
+Pour un client, il faut retrouver ses commandes/références puis afficher le reste_jalon par commande et par jalon.
+Le WIP ne doit pas être interprété seulement par nom_client global si la question demande une localisation précise.
+
+
+Règle opérateur:
+L’utilisateur peut poser une question avec la matricule source de l’opérateur.
+Dans le DWH, les réceptions sont liées par operateur_key.
+La table dim_operateur permet de faire la correspondance entre operateur_key et matricule.
+Pour répondre à une question sur un opérateur, chercher d’abord dans dim_operateur.matricule, puis dans dim_operateur.operateur_key si la valeur est numérique.
